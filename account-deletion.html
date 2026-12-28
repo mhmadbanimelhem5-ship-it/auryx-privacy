@@ -307,20 +307,12 @@ footer .links{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin
     if (!emailValid()){ refreshHint(); return; }
     var addr = email.value.trim().toLowerCase();
     submit.disabled = true; submit.classList.add('loading'); submitLabel.textContent = t('sending');
-    fetch('https://formsubmit.co/ajax/' + SUPPORT, {
+    fetch('https://getauryx.com/api/account-deletion/request', {
       method:'POST',
-      headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
-      body: JSON.stringify({
-        email: addr,
-        _subject: t('mailSubject') + addr,
-        _template: 'table',
-        _captcha: 'false',
-        _autoresponse: t('autoReply'),
-        message: t('mailBody') + addr,
-        page: location.href
-      })
+      headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ email: addr, page: location.href })
     }).then(function(r){ return r.json(); }).then(function(j){
-      if (j && (j.success === 'true' || j.success === true)) { showSuccess('ok', addr); }
+      if (j && j.ok === true) { showSuccess('ok', addr); }
       else { throw new Error('rejected'); }
     }).catch(function(){
       errorBox.textContent = t('errNet');
